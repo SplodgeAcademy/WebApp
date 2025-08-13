@@ -1,0 +1,17 @@
+.result-score {
+    font-size: 27px;
+    font-weight: 500;
+}
+
+.reset-btn {
+    margin: auto;
+    width: 250px;
+    height: 65px;
+    border-radius: 8px;
+
+    background: #553f9a;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 500;
+    cursor: pointer;
+}
