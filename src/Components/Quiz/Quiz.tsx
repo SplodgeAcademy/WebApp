@@ -12,10 +12,11 @@ import { multipleChoiceDB } from '../../Data/multipleChoiceDB';
 import { openClozeDB } from '../../Data/openCloseDB';
 import { wordFormationDB } from '../../Data/wordFormationDB';
 import { keywordTransformationDB } from '../../Data/keywordTransformationDB';
+import { nextQuestion, resetQuiz } from '../../Helpers/quizHelpers';
 
 
 const QuizDB: QuizIF = {
-    type: "Keyword Transformation",
+    type: "Open Cloze",
     subType: "Mix",
     MCQuestions: multipleChoiceDB,
     OCQuestions: openClozeDB,
@@ -26,52 +27,49 @@ const QuizDB: QuizIF = {
 
 const Quiz = () => {
 
-
+    // Stores which question from quiz is active
     let [index, setIndex] = useState(0);
+    // Type of current quiz
     let [quizType] = useState(QuizDB.type)
+    // Locks the options and input until next question
     let [lock, setLock] = useState(false);
+    // Keeps track of correct questions
     let [score, setScore] = useState(0);
+    // Toggles result and question components
     let [result, setResult] = useState(false);
 
 
-
-    const nextQuestion = ():void => {
-        if (lock) {
-            if (index === 4) {
-                setResult(true);
-            } else {
-                setIndex(++index);
-                setLock(false);
-            }
-        }
+    // Handles opening next question
+    const handleNext = ():void => {
+        nextQuestion(lock, index, setResult, setIndex, setLock);
     };
 
-
-    const resetQuiz = ():void => {
-        setIndex(0);
-        setScore(0);
-        setLock(false);
-        setResult(false);
-    }
+    // Handles reseting quiz
+    const handleReset = ():void => {
+        resetQuiz(setIndex, setScore, setLock, setResult)
+    };
 
 
     return (
         <>
             <div className="quiz-container">
+                {/* Tyoe of current quiz */}
                 <h1 className="quiz-title">{QuizDB.type}</h1>
                 <hr className='title-hr' />
 
                 {result ? 
                     <>
+                        {/* Result Component */}
                         <Result 
                             score={score} 
                             quantity={5} 
-                            resetQuiz={resetQuiz} 
+                            handleReset={handleReset} 
                         />
                     </> 
                 
                 : 
                     <>
+                        {/* Multiple Choice */}
                         {quizType === "Multiple Choice" && 
                             <MultipleChoice
                                 index={index}
@@ -82,6 +80,7 @@ const Quiz = () => {
                             />
                         }
 
+                        {/* Open Cloze */}
                         {quizType === "Open Cloze" && 
                             <OpenCloze
                                 index={index}
@@ -92,6 +91,7 @@ const Quiz = () => {
                             />
                         }
 
+                        {/* Word Formation */}
                         {quizType === "Word Formation" && 
                             <WordFormation
                                 index={index}
@@ -102,6 +102,7 @@ const Quiz = () => {
                             />
                         }
 
+                        {/* Keyword Transformation */}
                         {quizType === "Keyword Transformation" && 
                             <KeywordTransformation
                                 index={index}
@@ -112,8 +113,10 @@ const Quiz = () => {
                             />
                         }
 
-                        <button onClick={nextQuestion} className="next-btn">Next</button>
+                        {/* Next question button */}
+                        <button onClick={handleNext} className="next-btn">Next</button>
 
+                        {/* Index of current question */}
                         <div className="quiz-index">{index+1} of 5 questions</div>
                     </>
                 }
